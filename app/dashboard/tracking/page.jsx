@@ -598,10 +598,10 @@ export default function CalorieTracking () {
   const [currentTime, setCurrentTime] = useState('')
   const [greeting, setGreeting] = useState('')
   const [databaseFoods, setDatabaseFoods] = useState([])
+  const [searchFood, setSearchFood] = useState('')
   const [loading, setLoading] = useState(false)
   const [storageKey, setStorageKey] = useState(null)
   const [isSavingWater, setIsSavingWater] = useState(false)
-  // 🔔 Warning dari backend
   const [trackingWarnings, setTrackingWarnings] = useState([])
   const [trackingStatus, setTrackingStatus] = useState('ok')
   const [showWarningPopup, setShowWarningPopup] = useState(false)
@@ -636,8 +636,8 @@ export default function CalorieTracking () {
       .sort()
       .join('|')
   }
-  function getWarningAckKey (idUser) {
-    return `simplefit_warning_ack_${idUser}`
+  function getWarningAckKey (idUser, type) {
+    return `simplefit_warning_ack_${idUser}_${type}`
   }
 
   function isOver (consumed, goal) {
@@ -1636,6 +1636,14 @@ export default function CalorieTracking () {
     window.location.href = '/login'
   }
 
+  const filteredFoods = useMemo(() => {
+    if (!searchFood.trim()) return databaseFoods
+
+    return databaseFoods.filter(food =>
+      food.nama.toLowerCase().includes(searchFood.toLowerCase())
+    )
+  }, [databaseFoods, searchFood])
+
   /* =============================
      Small UI components
      ============================= */
@@ -1974,7 +1982,6 @@ export default function CalorieTracking () {
                   >
                     📋 Histori Makanan
                   </motion.button>
-
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -2249,6 +2256,23 @@ export default function CalorieTracking () {
                   <option value='snack'>Camilan</option>
                 </select>
               </div>
+              {/* Search */}
+              <div style={{ marginBottom: '1rem' }}>
+                <input
+                  type='text'
+                  placeholder='🔍 Cari makanan...'
+                  value={searchFood}
+                  onChange={e => setSearchFood(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '10px',
+                    fontSize: '14px',
+                    outline: 'none'
+                  }}
+                />
+              </div>
 
               {loading ? (
                 <div style={styles.emptyState}>Memuat data makanan...</div>
@@ -2258,7 +2282,7 @@ export default function CalorieTracking () {
                 </div>
               ) : (
                 <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                  {databaseFoods.map(food => (
+                  {filteredFoods.map(food => (
                     <motion.div
                       key={food.id_makanan}
                       style={{ ...styles.mealCard, marginBottom: '0.5rem' }}
@@ -2462,10 +2486,11 @@ export default function CalorieTracking () {
 
             <button
               onClick={() => {
-                const ackKey = getWarningAckKey(idUser)
-                localStorage.setItem(ackKey, lastWarningSignature)
-
-                setShowWarningPopup(false)
+                trackingWarnings.forEach(w => {
+                  const ackKey = getWarningAckKey(idUser, w.type)
+                  localStorage.setItem(ackKey, 'ack')
+                  setShowWarningPopup(false)
+                })
               }}
               style={{
                 width: '100%',
@@ -2757,7 +2782,7 @@ export default function CalorieTracking () {
             htmlFor='saveToDatabase'
             style={{ ...styles.label, margin: 0, fontSize: '0.8rem' }}
           >
-            Simpan makanan ini ke database
+            Simpan makanan ini ke database untuk pengembangan lebih lanjut
           </label>
         </div>
 
