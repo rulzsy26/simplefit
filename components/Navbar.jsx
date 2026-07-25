@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, useRef } from 'react'
+import { Suspense, useEffect, useState, useRef } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useUser } from '@/app/context/UserContext'
 
-export default function Navbar () {
+function NavbarContent () {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -301,6 +301,14 @@ export default function Navbar () {
         </div>
       </div>
     </nav>
+  )
+}
+
+export default function Navbar () {
+  return (
+    <Suspense fallback={null}>
+      <NavbarContent />
+    </Suspense>
   )
 }
 

@@ -1,8 +1,8 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 
-export default function FoodRecommendation () {
+function FoodRecommendationContent () {
   const [isScrolled, setIsScrolled] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchTerm, setSearchTerm] = useState('')
@@ -2062,6 +2062,14 @@ export default function FoodRecommendation () {
         </div>
       )}
     </div>
+  )
+}
+
+export default function FoodRecommendation () {
+  return (
+    <Suspense fallback={null}>
+      <FoodRecommendationContent />
+    </Suspense>
   )
 }
 
